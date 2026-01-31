@@ -392,7 +392,7 @@ const App: React.FC = () => {
   const [topic, setTopic] = useState('');
   const [outline, setOutline] = useState<PresentationOutline | null>(null);
   const [slides, setSlides] = useState<SlideContent[]>([]);
-  const [selectedCount, setSelectedCount] = useState<10 | 20 | 30>(10);
+  const [selectedCount, setSelectedCount] = useState<number>(10);
   const [selectedTheme, setSelectedTheme] = useState<PresentationTheme>(THEMES[0]);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -416,7 +416,7 @@ const App: React.FC = () => {
     }
   };
 
-  const handleProceedToThemes = (count: 10 | 20 | 30) => {
+  const handleProceedToThemes = (count: number) => {
     setSelectedCount(count);
     setState(AppState.THEME_SELECTION);
   };
@@ -806,14 +806,14 @@ const App: React.FC = () => {
 
              <div className="flex flex-col items-center gap-6 pt-6">
                  <p className="text-sm text-gray-500 uppercase font-bold">Slaydlar soni</p>
-                 <div className="flex gap-4">
-                   {[10, 20, 30].map((count) => (
+                 <div className="grid grid-cols-4 md:grid-cols-7 gap-2 md:gap-4">
+                   {[10, 20, 30, 40, 50, 60, 70].map((count) => (
                      <button
                        key={count}
-                       onClick={() => handleProceedToThemes(count as 10|20|30)}
-                       className="px-6 py-4 bg-gray-800 border border-gray-700 rounded-xl hover:border-purple-500 hover:text-purple-400 transition-all"
+                       onClick={() => handleProceedToThemes(count)}
+                       className="px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl hover:border-purple-500 hover:text-purple-400 transition-all"
                      >
-                       <span className="text-2xl font-bold block">{count}</span>
+                       <span className="text-xl font-bold block">{count}</span>
                      </button>
                    ))}
                  </div>
@@ -861,7 +861,7 @@ const App: React.FC = () => {
                 className="flex items-center gap-3 px-12 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xl font-bold rounded-full shadow-2xl shadow-purple-900/50 transition-all transform hover:scale-105"
               >
                 <Sparkles className="w-6 h-6" />
-                Slaydlarni Yaratish
+                Slaydlarni Yaratish ({selectedCount} ta)
               </button>
             </div>
           </div>
@@ -869,7 +869,7 @@ const App: React.FC = () => {
 
         {/* 5. Loading Slides */}
         {state === AppState.LOADING_SLIDES && (
-          <LoadingScreen message="Generatsiya qilinmoqda..." />
+          <LoadingScreen message={`Generatsiya qilinmoqda (${selectedCount} slayd)...`} />
         )}
 
         {/* 6. Presentation View */}

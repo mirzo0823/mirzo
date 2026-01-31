@@ -54,51 +54,54 @@ export const generateOutline = async (topic: string): Promise<PresentationOutlin
  */
 export const generateSlides = async (
   topic: string,
-  count: 10 | 20 | 30,
+  count: number,
   outline: PresentationOutline
 ): Promise<SlideContent[]> => {
   const modelId = "gemini-2.5-flash";
 
+  // Calculate distribution
+  const mainBodyCount = count - 3; // Minus Title, Intro, Conclusion
+
   const prompt = `
     Mavzu: "${topic}".
-    Men "${count}" ta slayddan iborat professional, ilmiy va batafsil prezentatsiya yaratmoqchiman.
+    Men "${count}" ta slayddan iborat professional prezentatsiya yaratmoqchiman.
     
-    Asosiy tuzilish (Outline):
+    Asosiy tuzilish:
     Rejalar: ${outline.points.join(', ')}
     Kirish: ${outline.introduction}
     Xulosa: ${outline.conclusion}
 
     VAZIFA:
-    Ushbu outline asosida ${count} ta slayd yarating.
-    
-    QAT'IY STRUKTURA TARTIBI:
-    1. **1-Slayd (Mavzu va Reja)**: 
-       - Slayd nomi: "${topic}" (Mavzu nomi).
-       - MATN (CONTENT): Faqat va faqat 3 ta reja nomini yozing.
-       - FORMAT: 
-         1. [Qisqa Reja nomi 1]
-         2. [Qisqa Reja nomi 2]
-         3. [Qisqa Reja nomi 3]
-       - TAQIQLANADI: Hech qanday kirish so'zi (Masalan: "Mana reja", "Prezentatsiya rejasi") yozmang. Faqat 3 qator reja bo'lsin.
-       
-    2. **2-Slayd**: Kirish qismi (Introduction). Slayd nomi "Kirish" bo'lsin.
-    
-    3. **Asosiy Qism**: 3 ta rejani juda batafsil yoritib bering. Har bir rejaga bir nechta slayd ajrating.
-    
-    4. **Oxirgi slayd (Conclusion)**: 
-       - Slayd nomi: "Xulosa" (Qat'iy "Xulosa" so'zi bo'lsin).
-       - Matn: Faqat xulosa matnini yozing. Mavzu nomini qaytarmang. "Xulosa:" deb boshlamang.
+    ${count} ta slayd yarating.
 
-    MUHIM TALABLAR:
-    1. **Ko'p va batafsil ma'lumot**: 1-slayddan tashqari, qolgan barcha slaydlarning matni ("content") taxminan 150-200 so'zdan iborat bo'lsin. 
-    2. **Format**: Qisqa bullitlar EMAS, balki o'qishli, ilmiy va ravon paragraflar yozing. Mavzuni chuqur yoriting.
-    3. **Vizual**: AI rasm chizishi uchun ingliz tilida aniq prompt yozing.
+    QAT'IY QOIDALAR (Strict Rules):
+    1. **1-Slayd (Outline)**: 
+       - Slayd nomi: "${topic}".
+       - Matn: Faqat 3 ta reja. Har bir reja 10 so'zdan oshmasin.
+       - Format: 
+         1. [Reja 1]
+         2. [Reja 2]
+         3. [Reja 3]
+       - Hech qanday ortiqcha so'z bo'lmasin.
 
-    Har bir slayd uchun json qaytaring:
-    - Slayd nomi
-    - Matn (200 so'z atrofida, paragraflar. 1-slayd uchun faqat 3 qator reja)
-    - Vizual tavsiya (English prompt)
-    - Layout ('default', 'split', 'image-focus')
+    2. **Rasmlar (Visuals)**:
+       - "visualRecommendation" maydoni uchun ingliz tilida ("Image prompt") yozing.
+       - Rasm slayddagi matnga 100% mos bo'lishi kerak.
+       - Agar slayd mavhum bo'lsa, "abstract geometric shapes, corporate style" deb yozing.
+       - Odamlar yoki aniq ob'ektlar bo'lsa, ularni aniq tasvirlang.
+
+    3. **Matn Hajmi (Text Limit)**:
+       - Slayd matni ("content") SLAYD DIZAYNIGA SIG'ISHI SHART.
+       - Har bir slayd uchun matn **maksimum 130 so'z** bo'lsin.
+       - Uzundan-uzun matn yozmang, qisqa va londa, mazmunli paragraflar yozing.
+       - Matnlar bir-birining ustiga chiqib ketmasligi uchun ixcham bo'lsin.
+
+    4. **Tuzilish**:
+       - 2-slayd: Kirish.
+       - 3 dan ${count - 1} gacha: Asosiy qism (Har bir rejani teng taqsimlang).
+       - ${count}-slayd: Xulosa.
+
+    Har bir slayd uchun json qaytaring.
   `;
 
   const response = await ai.models.generateContent({
@@ -113,8 +116,8 @@ export const generateSlides = async (
           properties: {
             id: { type: Type.NUMBER },
             title: { type: Type.STRING },
-            content: { type: Type.STRING, description: "Detailed paragraph text, approx 200 words. For Slide 1: Only 3 lines." },
-            visualRecommendation: { type: Type.STRING, description: "Image prompt in English" },
+            content: { type: Type.STRING, description: "Max 130 words. Paragraph format. For Slide 1: Strict numbered list." },
+            visualRecommendation: { type: Type.STRING, description: "Highly relevant English image prompt." },
             layout: { type: Type.STRING, enum: ['default', 'split', 'image-focus'] } 
           },
           required: ["id", "title", "content", "visualRecommendation", "layout"],
@@ -137,7 +140,7 @@ export const generateSlideImage = async (visualPrompt: string): Promise<string> 
   
   try {
     // Optimize prompt for better aspect ratio or style if needed
-    const enhancedPrompt = `${visualPrompt}, high quality, professional presentation style, cinematic lighting, 4k, detailed, abstract business or educational concept`;
+    const enhancedPrompt = `${visualPrompt}, professional photography, cinematic lighting, 4k resolution, aesthetically pleasing, corporate presentation style, NO text in image`;
 
     const response = await ai.models.generateContent({
       model: modelId,

@@ -164,7 +164,11 @@ const SlideView: React.FC<SlideViewProps> = ({ slide, index, total, theme, onIma
       const fontSizeClass = getResponsiveTextSize(slide.content, theme.layoutType);
       
       return (
-          <div className={`prose max-w-none ${fontSizeClass} ${theme.textColor} opacity-90 font-light text-justify h-full overflow-hidden`}>
+          <div className={`
+             prose max-w-none ${fontSizeClass} ${theme.textColor} opacity-90 font-light text-justify 
+             h-full overflow-hidden
+             line-clamp-[12] md:line-clamp-[14] lg:line-clamp-[16]
+          `}>
              {slide.content}
           </div>
       );
@@ -193,7 +197,8 @@ const SlideView: React.FC<SlideViewProps> = ({ slide, index, total, theme, onIma
                  </h2>
                </div>
                
-               <div className="flex-grow overflow-hidden relative">
+               {/* STRICT CONTENT BOX */}
+               <div className="flex-grow overflow-hidden relative max-h-[60%]">
                    {renderContent()}
                </div>
             </div>
@@ -245,7 +250,8 @@ const SlideView: React.FC<SlideViewProps> = ({ slide, index, total, theme, onIma
                     {slide.title}
                   </h2>
                   
-                  <div className="relative flex-grow overflow-hidden">
+                  {/* STRICT CONTENT BOX */}
+                  <div className="relative flex-grow overflow-hidden max-h-[60%]">
                      {renderContent()}
                   </div>
                </div>
@@ -278,7 +284,8 @@ const SlideView: React.FC<SlideViewProps> = ({ slide, index, total, theme, onIma
                 <div className="h-1 w-16 bg-current opacity-30 mb-6"></div>
             </div>
             
-            <div className="flex-grow overflow-hidden relative">
+            {/* STRICT CONTENT BOX */}
+            <div className="flex-grow overflow-hidden relative max-h-[70%]">
                 {renderContent()}
             </div>
         </div>
